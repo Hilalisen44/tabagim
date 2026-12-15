@@ -1,6 +1,6 @@
 # Tabağım
 
-Kalori, öğün, su, adım ve kilo günlüğü. Geliştirici: Hilal İsen
+Kalori, öğün, su, adım ve kilo günlüğü. Tabağın fotoğrafından kalori tahmini (kendi Gemini anahtarınla). Geliştirici: Hilal İsen
 
 Uygulama: https://hilalisen44.github.io/tabagim/
 

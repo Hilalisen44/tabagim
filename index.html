@@ -182,22 +182,29 @@ li.atla .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:
 </style>
 <section id="v-foto" hidden>
   <h2 style="font-size:24px;margin-top:18px">Tabağına bakalım</h2>
-  <p class="mut" style="margin:6px 0 0">Fotoğrafını çek: Claude yorumlasın ya da kalorisini tahmin edip günlüğüne yazsın.</p>
+  <p class="mut" style="margin:6px 0 0">Fotoğrafını çek, içindekileri ve kalorisini bulup günlüğüne yazalım.</p>
   <div class="card" style="padding:12px">
-    <label class="drop" id="drop" for="file">
+    <label class="drop" id="drop" for="fileC">
       <img id="preview" alt="Seçilen tabak fotoğrafı" hidden>
       <svg id="dropIcon" width="64" height="64" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="none" stroke="var(--grn)" stroke-width="2.5"/><circle cx="24" cy="26" r="10" fill="var(--grnS)"/><path d="M17 9h14l2 4H15z" fill="var(--ros)"/></svg>
-      <span id="dropText"><b>Fotoğraf çek ya da seç</b><br><span class="mut small">Tabağın tamamı görünsün</span></span>
+      <span id="dropText"><b>Fotoğraf çek</b><br><span class="mut small">Tabağın tamamı görünsün</span></span>
     </label>
-    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="fileC" accept="image/*" capture="environment" hidden><input type="file" id="file" accept="image/*" hidden>
+    <button class="ghost" id="gal" style="width:100%;margin-top:8px">Galeriden seç</button>
     <div class="chips" id="meals"></div>
     <input class="inp" id="note" aria-label="Not" placeholder="Not (isteğe bağlı): örn. yarısını yedim" maxlength="200">
     <div class="row" style="margin-top:12px">
-      <button class="btn" id="ask" disabled>Claude yorumlasın</button>
-      <button class="ghost" id="askCal" disabled>Kalorisini günlüğe ekle</button>
+      <button class="btn" id="askCal" disabled>Kalorisini bul</button>
+      <button id="ask" hidden></button>
       <span class="small mut" id="askMsg"></span>
     </div>
   </div>
+  <div class="card" id="gKart"><h3>Fotoğraf tanımayı aç</h3>
+    <div id="gYok"><p class="small" style="margin:8px 0">Fotoğraftaki yemeği Google'ın yapay zekâsı Gemini tanır. Bunun için bir kez ücretsiz anahtar alman gerekir.</p>
+    <ol class="rules small"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--grn);font-weight:600">Google AI Studio'yu aç</a>, Google hesabınla gir.</li><li>API anahtarı oluştur (Create API key) ve kopyala.</li><li>Aşağıya yapıştırıp kaydet.</li></ol>
+    <form class="row" id="gForm" style="margin-top:12px;flex-wrap:nowrap"><input class="inp" id="gKey" type="password" autocomplete="off" spellcheck="false" aria-label="Gemini API anahtarı" placeholder="Anahtarı yapıştır"><button class="btn">Kaydet</button></form></div>
+    <div id="gVar" hidden><p class="small" style="margin:8px 0">Açık. Anahtarın bu telefonda kayıtlı, yedek koduna eklenmez.</p><button class="ghost" id="gSil">Anahtarı sil</button></div>
+    <p class="small mut" style="margin:10px 0 0">Kalori bulurken fotoğrafın ve yazdığın not Google'a gider. Ücretsiz kullanımda Google bunları ürünlerini geliştirmek için kullanabilir, bu yüzden karede yalnızca yemek olsun. 18 yaş ve üstü içindir. Anahtarını kimseyle paylaşma.</p></div>
   <div class="card" id="resCard" hidden><p class="answer" id="answer"></p></div>
   <div class="card" id="histCard" hidden><h3 style="margin-bottom:6px">Önceki tabakların</h3><div id="hist"></div></div>
 </section>
@@ -280,7 +287,7 @@ li.atla .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;border-radius:12px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:500}
 nav a svg{width:24px;height:24px}
 nav a[aria-current=page]{color:var(--grn);background:var(--grnS)}
@@ -297,13 +304,14 @@ nav a[aria-current=page]{color:var(--grn);background:var(--grnS)}
 <nav aria-label="Bölümler"><div>
   <a href="#gunluk" data-v="gunluk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 2v4M15 2v4M9 11h6M9 15h4"/></svg>Günlük</a>
   <a href="#menu" data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-8c-3-1-3-9 0-10z"/></svg>Menü</a>
+  <a href="#foto" data-v="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tabak</a>
   <a href="#gorev" data-v="gorev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/></svg>Görevler</a>
   <a href="#kilo" data-v="kilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18 9 12l4 3 7-8"/><path d="M15 7h5v5"/></svg>Kilo</a>
 </div></nav>
 
 <div class="shade" id="shade" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="row sb" style="flex-wrap:nowrap"><h2 id="shT" style="font-size:22px"></h2><button class="ghost" id="shX">Bitti</button></div>
-  <div class="seg" id="shSeg" style="margin-top:10px"><button data-t="ara">Listeden</button><button data-t="elle">Elle</button></div>
+  <div class="seg" id="shSeg" style="margin-top:10px"><button data-t="ara">Listeden</button><button data-t="claude">Yapay zekâ</button><button data-t="elle">Elle</button></div>
   <div class="body">
     <div data-p="ara"><input class="inp" id="q" type="search" placeholder="Yiyecek ara: mercimek, simit…" aria-label="Yiyecek ara" autocomplete="off"><div id="foods"></div></div>
     <div data-p="claude" hidden><label class="small mut" for="cTxt">Ne yedin? Olduğu gibi yaz.</label><textarea class="inp" id="cTxt" rows="3" maxlength="600" placeholder="örn. 1 kase mercimek, yarım tavuk döner, 1 ayran"></textarea>
@@ -663,13 +671,13 @@ $('#cFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 function drawRes(){$('#cRes').innerHTML=cItems.map((f,i)=>`<div class="food"><div><b>${esc(f.n)}</b><span>${esc(f.pl)} · ${nf(f.kc)} kcal · ${nf(f.p)} g protein</span></div><button class="x" data-r="${i}" aria-label="Listeden çıkar">✕</button></div>`).join('');$('#cAdd').hidden=!cItems.length;$('#cAdd').textContent='Günlüğe ekle, '+nf(cItems.reduce((s,f)=>s+f.kc,0))+' kcal'}
 $('#cRes').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){cItems.splice(b.dataset.r,1);drawRes()}});
 $('#cGo').addEventListener('click',async()=>{const t=$('#cTxt').value.trim(),msg=$('#cMsg');if(!t&&!cPhoto){msg.textContent='Ne yediğini yaz ya da fotoğraf ekle.';return}
-  if(!ask1){msg.textContent=ask1===false?'Bu görünümde Claude\'a ulaşılamıyor. Listeden ya da elle ekleyebilirsin.':'Claude bağlanıyor, birazdan tekrar dene.';return}
+  if(!ask1){msg.textContent='Önce Tabak bölümünden fotoğraf tanımayı aç.';return}
   if(cPhoto&&!canImg){msg.textContent='Bu görünümde fotoğraf gönderilemiyor, yazarak dene.';return}
-  const run=++cRun;$('#cGo').disabled=true;msg.textContent='Claude hesaplıyor…';cItems=[];drawRes();
+  const run=++cRun;$('#cGo').disabled=true;msg.textContent='Yemeğine bakıyorum…';cItems=[];drawRes();
   try{const r=await ask1.json('Türk mutfağını bilen bir beslenme uzmanısın. Kullanıcının yediği yiyecekleri ayır ve yenen toplam miktar için besin değerlerini gerçekçi biçimde tahmin et. '+(cPhoto?'Ekteki fotoğraftaki tabağa bak. ':'')+'Öğün: '+ogName(shM)+'. Kullanıcının yazdığı: '+JSON.stringify(t||'(not yok)')+'\nSadece şu biçimde bir JSON dizisi döndür: [{"ad":"Mercimek çorbası","miktar":"1 kase","kcal":150,"protein":8,"yag":4,"karbonhidrat":21,"lif":4}]. Adlar Türkçe ve kısa, sayılar gram ve kcal olsun. Yiyecek yoksa [] döndür.',cPhoto?{images:[cPhoto]}:{});
     if(run!==cRun)return;const c=(x,m)=>Math.min(m,Math.max(0,Number(x)||0));cItems=(Array.isArray(r)?r:[]).slice(0,15).filter(x=>x&&x.ad).map(x=>({n:String(x.ad).slice(0,60),pl:String(x.miktar||'1 porsiyon').slice(0,40),kc:c(x.kcal,4000),p:c(x.protein,300),y:c(x.yag,300),c:c(x.karbonhidrat,600),l:c(x.lif,100)}));
     msg.textContent=cItems.length?'Tahmini değerler. Yanlış olanı çıkar, kalanını ekle.':'Yiyecek bulamadım, biraz daha ayrıntılı yaz.';drawRes()}
-  catch(e){if(run!==cRun)return;msg.textContent=e&&e.code==='rate_limited'?'Biraz bekleyip tekrar dene.':e&&e.code==='not_granted'?'Claude\'a sorma izni verilmedi.':'Bir sorun çıktı, tekrar dene.'}
+  catch(e){if(run!==cRun)return;msg.textContent=e&&e.msg?e.msg:e&&e.code==='rate_limited'?'Biraz bekleyip tekrar dene.':e&&e.code==='not_granted'?'Claude\'a sorma izni verilmedi.':'Bir sorun çıktı, tekrar dene.'}
   $('#cGo').disabled=false});
 $('#cAdd').addEventListener('click',()=>{const d=shD,ids=cItems.map(f=>addFood(shM,f,d));closeSheet();toast(ids.length+' yiyecek eklendi',()=>dropFoods(ids,d))});
 
@@ -763,8 +771,9 @@ const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new I
 const shrink=(im,max)=>{const r=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
 const toJpeg=im=>new Promise((r,j)=>shrink(im,1024).toBlob(b=>b?r(b):j(),'image/jpeg',.85));
 function askState(){const ok=sample&&canImg;$('#ask').disabled=$('#askCal').disabled=!ok||!photo||asking;
-  $('#askMsg').textContent=!ok?(sample===false?'Bu görünümde Claude\'a soramıyorum. Uygulamayı claude.ai\'de aç.':'Claude bağlanıyor…'):!photo?'Önce bir fotoğraf seç.':''}
-$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  $('#askMsg').textContent=!ok?'Önce fotoğraf tanımayı aç.':!photo?'Önce bir fotoğraf seç.':''}
+$('#gal').addEventListener('click',()=>$('#file').click());
+for(const id of['#file','#fileC'])$(id).addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const im=await loadImg(f);photo=await toJpeg(im);thumb=shrink(im,180).toDataURL('image/jpeg',.7);
     $('#preview').src=shrink(im,1024).toDataURL('image/jpeg',.8);$('#preview').hidden=false;$('#dropIcon').style.display='none';$('#dropText').innerHTML='<span class="mut small">Değiştirmek için dokun</span>'}
   catch(err){toast('Bu fotoğraf açılamadı, başka biriyle dene.')}askState()});
@@ -787,7 +796,7 @@ $('#hist').addEventListener('click',async e=>{const b=e.target.closest('[data-id
 
 
 /* ---------- sekmeler ---------- */
-const VS=['gunluk','menu','gorev','kilo'];$('#v-foto').hidden=true;
+const VS=['gunluk','menu','foto','gorev','kilo'];
 function route(){const h=location.hash.slice(1);view=VS.includes(h)?h:'gunluk';for(const id of VS)$('#v-'+id).hidden=id!==view;$('#hero').hidden=view!=='gunluk';$('#daynav').hidden=!(view==='gunluk'||view==='menu');if($('#daynav').hidden)$('#today').hidden=true;else dayTitle();
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(!$('#shade').hidden)closeSheet();if(view==='kilo')drawChart();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
@@ -805,7 +814,23 @@ if(window.claude&&claude.use){
     for(const k in S)if(k!=='fotos')ensure(k);
     db.collection('data/users/'+uid).where('type','==','foto').orderBy('ts','desc').limit(20).onSnapshot(q=>{S.fotos=q.docs.map(x=>x.data()).filter(Boolean);renderHist()},()=>{})
   }).catch(()=>{});
-}else{sample=ask1=false;askState()}
+}
+/* ---------- Gemini ile fotoğraf tanıma (anahtar kullanıcının kendisinin) ---------- */
+let gk='';try{gk=localStorage.getItem('tabagim_anahtar')||''}catch(e){}
+const GM=['gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(b)});
+const hata=m=>Object.assign(new Error(m),{msg:m});
+async function gJson(text,o){const parts=[];for(const i of(o&&o.images)||[])parts.push({inline_data:{mime_type:i.type||'image/jpeg',data:await b64(i)}});parts.push({text});let son=0;
+  for(const m of GM){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let r,j;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json'}})});j=await r.json().catch(()=>({}))}
+    catch(e){throw hata(ac.signal.aborted?'Cevap çok gecikti, tekrar dene.':'İnternete ulaşılamadı, bağlantını kontrol et.')}finally{clearTimeout(tm)}
+    if(r.ok){const c=(j.candidates||[])[0],t=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').replace(/^\s*```(?:json)?|```\s*$/g,'');try{const v=JSON.parse(t);return Array.isArray(v)?v:Object.values(v).find(Array.isArray)||[]}catch(e){throw hata('Fotoğraftan anlaşılır bir sonuç çıkmadı, tekrar dene.')}}
+    son=r.status;const d=JSON.stringify(j);if(r.status===401||r.status===403||/API_KEY|API key/i.test(d))throw hata('Google anahtarı kabul etmedi. Tabak bölümünden silip yeniden ekle.');if(![404,429,500,503].includes(r.status))break}
+  throw hata(son===429?'Ücretsiz kullanım hakkın şimdilik doldu. Biraz sonra tekrar dene.':'Google şu an cevap vermedi (kod '+son+'). Biraz sonra tekrar dene.')}
+function gAyar(){const v=!!gk;ask1=v?{json:gJson}:false;sample=v;canImg=v;$('#gYok').hidden=v;$('#gVar').hidden=!v;askState()}
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#gKey').value.trim();if(!/^[\w.-]{20,200}$/.test(k)){toast('Anahtar eksik görünüyor, tamamını yapıştır.');return}gk=k;try{localStorage.setItem('tabagim_anahtar',k)}catch(x){}$('#gKey').value='';gAyar();toast('Fotoğraf tanıma açıldı')});
+$('#gSil').addEventListener('click',()=>{gk='';try{localStorage.removeItem('tabagim_anahtar')}catch(x){}gAyar();toast('Anahtar silindi')});
+gAyar();
 }
 </script><script>
 {
