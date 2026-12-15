@@ -585,7 +585,7 @@ const stepGoal=()=>+S.profil.adim||7000;
 function renderSteps(){const r=rec(cur),n=+r.s||0,g=stepGoal(),fut=future(cur);$('#stN').textContent=nf(n);$('#stG').textContent=$('#stG2').textContent=nf(g);$('#stB').style.width=Math.min(100,n/g*100)+'%';
   $('#stP').textContent=n?'Yaklaşık '+(n*.0007).toLocaleString('tr-TR',{maximumFractionDigits:1})+' km, '+nf(stepKc(r))+' kcal':fut?'Bu gün henüz gelmedi.':'Bu gün için adım yazılmadı.';$('#stF').hidden=fut;if(document.activeElement!==$('#stI'))$('#stI').value=n||'';
   let w='';for(let i=6;i>=0;i--){const d=plus(cur,-i),c=+rec(d).s||0;w+=`<div><i style="height:${Math.min(100,c/g*100)}%;background:var(${c>=g?'--ros':'--rosS'})"></i>${GUN2[d.getDay()]}</div>`}$('#stW').innerHTML=w}
-function setSteps(n){const d=cur,r=rec(d,1),old=+r.s||0;if(n===old)return;r.s=n;$('#stI').blur();saveDay(d);toast(n>=stepGoal()&&old<stepGoal()?'Adım hedefin tamam!':'Adımın kaydedildi',()=>{rec(d,1).s=old;saveDay(d)})}
+function setSteps(n){const d=cur,old=+rec(d,1).s||0;if(n===old)return;const yaz=x=>{if(AD&&AD.duzelt)AD.duzelt(ymd(d),x);rec(d,1).s=x;saveDay(d)};$('#stI').blur();yaz(n);toast(n>=stepGoal()&&old<stepGoal()?'Adım hedefin tamam!':'Adımın kaydedildi',()=>yaz(old))}
 $('#stF').addEventListener('submit',e=>{e.preventDefault();const t=$('#stI').value.replace(/[.,\s]/g,''),n=t===''?0:+t;if(!(Number.isInteger(n)&&n>=0&&n<=100000)){toast('Adımı rakamla yaz, örn. 6500');return}setSteps(n)});
 $('#st1k').addEventListener('click',()=>setSteps(Math.min(100000,(+rec(cur).s||0)+1000)));
 const setSG=x=>{S.profil.adim=Math.min(20000,Math.max(2000,stepGoal()+x));save('profil');score(realToday());renderSteps()};
@@ -618,11 +618,11 @@ $('#dayNote').addEventListener('input',()=>{rec(cur,1).n=$('#dayNote').value;sav
 /* Android uygulamasında adım sensörü (TabagimAdim köprüsü) */
 const AD=window.TabagimAdim||null;
 function adimYenile(){if(!AD)return;let o;try{o=JSON.parse(AD.durum())}catch(e){return}$('#stA').hidden=false;const b=$('#stAc'),m=$('#stAm');b.hidden=!o.sensor;b.className=o.acik?'ghost':'btn';b.textContent=o.acik?'Otomatik saymayı durdur':'Adımlarımı otomatik say';b.dataset.ac=o.acik?'0':'1';
-  m.textContent=!o.sensor?'Bu telefonda adım sensörü yok. Adımını elle yazabilirsin.':o.acik?'Uygulama kapalıyken de sayar. Saydığı, elle yazdığını geçince o gösterilir.':o.red?'Fiziksel aktivite izni verilmedi. Telefonun Ayarlar bölümünden Tabağım için izin ver.':'Telefonun adım sensörünü kullanır. Açınca izin ister.';
+  m.textContent=!o.sensor?'Bu telefonda adım sensörü yok. Adımını elle yazabilirsin.':o.acik?(o.bas&&ymd(new Date(o.bas))===ymd(realToday())?'Saymaya bugün '+saat(o.bas)+' itibarıyla başladı, öncesini bilemez. ':'')+'Sayı yanlışsa telefonunun sağlık uygulamasındaki toplamı aşağıya yazıp kaydet, oradan devam eder.':o.red?'Fiziksel aktivite izni verilmedi. Telefonun Ayarlar bölümünden Tabağım için izin ver.':'Telefonun adım sensörünü kullanır. Açınca izin ister.';
   $('#stNot').textContent='Yürüyüşün adımlara dahilse aktivite olarak ayrıca ekleme.';
-  if(!o.acik)return;const t=ymd(realToday());let hit=0;for(const k in o.gunler||{}){const n=Math.round(+o.gunler[k])||0;if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>t||n<=0)continue;const d=parse(k),r=rec(d);if(n>(+r.s||0)){rec(d,1).s=n;save(GKEY(d));score(d);hit=1}}if(hit)renderDay()}
+  if(!o.acik)return;const t=ymd(realToday());let hit=0;if(AD.duzelt&&!lsGet('adimgecis')){for(const k in o.gunler||{})if(/^\d{4}-\d\d-\d\d$/.test(k)){const e=+rec(parse(k)).s||0;if(e>o.gunler[k]){o.gunler[k]=e;AD.duzelt(k,e)}}lsSet('adimgecis',1)}for(const k in o.gunler||{}){const n=Math.round(+o.gunler[k])||0;if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>t||n<0)continue;const d=parse(k),r=rec(d);if(n!==(+r.s||0)){rec(d,1).s=n;save(GKEY(d));score(d);hit=1}}if(hit)renderDay()}
 window.adimYenile=adimYenile;
-$('#stAc').addEventListener('click',e=>{if(AD){AD.ayarla(e.currentTarget.dataset.ac==='1');setTimeout(adimYenile,300)}});
+$('#stAc').addEventListener('click',e=>{if(AD){const ac=e.currentTarget.dataset.ac==='1',t=realToday(),n=+rec(t).s||0;if(ac&&n&&AD.duzelt)AD.duzelt(ymd(t),n);AD.ayarla(ac);setTimeout(adimYenile,300)}});
 /* geri tuşu: açık pencere varsa kapat, değilse Günlük'e dön */
 window.geriTusu=()=>{if(!$('#shade').hidden){closeSheet();return true}if(view!=='gunluk'){location.hash='gunluk';return true}return false};
 

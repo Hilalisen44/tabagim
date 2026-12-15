@@ -1,5 +1,5 @@
 // Tabağım - internetsiz çalışma
-const ON='tabagim-',CACHE=ON+'v2',CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const ON='tabagim-',CACHE=ON+'v3',CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 // aynı adreste başka uygulamalar da var: yalnızca kendi eski önbelleğini sil
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(ON)&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
